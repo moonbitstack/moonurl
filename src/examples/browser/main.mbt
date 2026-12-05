@@ -28,6 +28,7 @@ fn outcome(o : @idna.Outcome) -> Json {
 
 ///|
 /// A host name both ways, UTS 46 processing with its default options.
+#export_name("idna")
 pub fn idna(name : String) -> String {
   let json : Json = {
     "ascii": outcome(@idna.to_ascii(name)),
@@ -85,6 +86,7 @@ fn template_fault(e : @template.Refused) -> String {
 
 ///|
 /// An RFC 6570 template expanded with the variables in `vars`.
+#export_name("expand")
 pub fn expand(template : String, vars : String) -> String {
   let refused = (message : String) => {
     let json : Json = { "ok": false, "error": Json::string(message) }
@@ -113,6 +115,7 @@ fn optional(s : String?) -> Json {
 
 ///|
 /// A URL taken apart, by RFC 3986 or by the WHATWG standard.
+#export_name("split")
 pub fn split(input : String, syntax : String) -> String {
   let grammar : @moonurl.Syntax = if syntax == "whatwg" {
     Whatwg
