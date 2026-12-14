@@ -150,15 +150,12 @@ fn ipv4(text : StringView, at~ : Int32) -> String raise Refused {
     address += numbers[i] << (8 * shift)
     shift -= 1
   }
-  let out = StringBuilder()
-  let byte : Int64 = 0xFF
-  for i = 3; i >= 0; i = i - 1 {
-    if i < 3 {
-      out.write_char('.')
-    }
-    out.write_string(((address >> (8 * i)) & byte).to_string())
-  }
-  out.to_string()
+  @moonip.Addr::v4(
+    ((address >> 24) & 0xFFL).to_byte(),
+    ((address >> 16) & 0xFFL).to_byte(),
+    ((address >> 8) & 0xFFL).to_byte(),
+    (address & 0xFFL).to_byte(),
+  ).to_string()
 }
 
 ///|
@@ -214,101 +211,18 @@ fn ipv4_number(text : StringView) -> (Int64, Bool) raise Refused {
 /// Parse an IPv6 address (§3.5), the brackets already taken off, and write it
 /// back in the compressed form of RFC 5952.
 fn ipv6(text : StringView, at~ : Int32) -> String raise Refused {
-  let input : Array[Char] = []
-  for character in text {
-    input.push(character)
-  }
-  let n = input.length()
-  let pieces : Array[Int32] = Array::make(8, 0)
-  let mut pointer = 0
-  let mut piece = 0
-  let mut compress = -1
-  if code(input, 0) == Some(':') {
-    guard code(input, 1) == Some(':') else { raise Address(at~) }
-    pointer = 2
-    piece = 1
-    compress = 1
-  }
-  while pointer < n {
-    guard piece < 8 else { raise Address(at~) }
-    if code(input, pointer) == Some(':') {
-      guard compress < 0 else { raise Address(at~) }
-      pointer += 1
-      piece += 1
-      compress = piece
-      continue
-    }
-    let mut value = 0
-    let mut length = 0
-    while length < 4 {
-      match code(input, pointer) {
-        Some(character) if hex(character) => {
-          value = value * 0x10 + hex_value(character)
-          pointer += 1
-          length += 1
-        }
-        _ => break
-      }
-    }
-    if code(input, pointer) == Some('.') {
-      // The tail is an IPv4 address, written two bytes at a time.
-      guard length > 0 && piece <= 6 else { raise Address(at~) }
-      pointer -= length
-      let mut seen = 0
-      while pointer < n {
-        if seen > 0 {
-          guard code(input, pointer) == Some('.') && seen < 4 else {
-            raise Address(at~)
-          }
-          pointer += 1
-        }
-        let mut octet = -1
-        let mut digits = 0
-        while pointer < n {
-          match code(input, pointer) {
-            Some(character) if character >= '0' && character <= '9' => {
-              let number = character.to_int() - 0x30
-              guard !(digits == 1 && octet == 0) else { raise Address(at~) }
-              octet = if octet < 0 { number } else { octet * 10 + number }
-              guard octet <= 255 else { raise Address(at~) }
-              pointer += 1
-              digits += 1
-            }
-            _ => break
-          }
-        }
-        guard digits > 0 else { raise Address(at~) }
-        pieces[piece] = pieces[piece] * 0x100 + octet
-        seen += 1
-        if seen == 2 || seen == 4 {
-          piece += 1
-        }
-      }
-      guard seen == 4 else { raise Address(at~) }
-      break
-    } else if code(input, pointer) == Some(':') {
-      pointer += 1
-      guard pointer < n else { raise Address(at~) }
-    } else if pointer < n {
-      raise Address(at~)
-    }
-    pieces[piece] = value
-    piece += 1
-  }
-  if compress >= 0 {
-    // Move the pieces after the gap to the end of the address.
-    let mut swaps = piece - compress
-    let mut target = 7
-    while target > 0 && swaps > 0 {
-      let temporary = pieces[target]
-      pieces[target] = pieces[compress + swaps - 1]
-      pieces[compress + swaps - 1] = temporary
-      target -= 1
-      swaps -= 1
-    }
-  } else {
-    guard piece == 8 else { raise Address(at~) }
-  }
+  let addr = @moonip.Addr::parse(text) catch { _ => raise Address(at~) }
+  guard addr.is_v6() && addr.zone() is None else { raise Address(at~) }
+  let pieces : Array[Int32] = [
+    ((addr.hi >> 48) & 0xFFFFUL).to_int(),
+    ((addr.hi >> 32) & 0xFFFFUL).to_int(),
+    ((addr.hi >> 16) & 0xFFFFUL).to_int(),
+    (addr.hi & 0xFFFFUL).to_int(),
+    ((addr.lo >> 48) & 0xFFFFUL).to_int(),
+    ((addr.lo >> 32) & 0xFFFFUL).to_int(),
+    ((addr.lo >> 16) & 0xFFFFUL).to_int(),
+    (addr.lo & 0xFFFFUL).to_int(),
+  ]
   ipv6_text(pieces)
 }
 
@@ -351,21 +265,6 @@ fn ipv6_text(pieces : Array[Int32]) -> String {
     i += 1
   }
   out.to_string()
-}
-
-///|
-fn hex(character : Char) -> Bool {
-  hex_value(character) >= 0
-}
-
-///|
-fn hex_value(character : Char) -> Int32 {
-  match character {
-    '0'..<='9' => character.to_int() - 0x30
-    'a'..<='f' => character.to_int() - 0x57
-    'A'..<='F' => character.to_int() - 0x37
-    _ => -1
-  }
 }
 
 // -------------------------------------------------------------- opaque hosts
