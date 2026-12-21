@@ -169,7 +169,10 @@ fn unpack(body : StringView, strict : Bool) -> Bytes raise Refused {
     @moonbase.Bad(at~, ..)
     | @moonbase.Truncated(at~)
     | @moonbase.Padding(at~)
-    | @moonbase.Checksum(at~) => raise Base64(at~)
+    | @moonbase.Checksum(at~)
+    | @moonbase.NotAscii(at~, ..)
+    | @moonbase.Repeated(at~, ..) => raise Base64(at~)
+    @moonbase.TooFew(..) => raise Base64(at=0)
   }
 }
 
