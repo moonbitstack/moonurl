@@ -1,6 +1,6 @@
 name = "moonbitstack/moonurl"
 
-version = "0.3.5"
+version = "0.4.0"
 
 readme = "README.md"
 
@@ -23,7 +23,9 @@ keywords = [
   "urlencoded",
   "url-parser",
   "query-string",
-  "moonbit",
+  "url-rs",
+  "whatwg-url",
+  "ada-url",
 ]
 
 description = "URLs for MoonBit: WHATWG and RFC 3986 parsing, IDNA, URI templates, percent coding."
