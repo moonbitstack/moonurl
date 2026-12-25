@@ -6,8 +6,8 @@
 /// query, or a form body (WHATWG URL Standard §5). Order and repeated names are
 /// kept, as `URLSearchParams` and Go's `url.Values` keep them.
 #derive(Eq, Debug)
-pub struct Query {
-  priv pairs : Array[(String, String)]
+struct Query {
+  pairs : Array[(String, String)]
 }
 
 ///|

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonurl"
 
 import {
@@ -70,9 +70,7 @@ pub fn Limits::not_equal(Self, Self) -> Bool
 pub fn Limits::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
-pub struct Query {
-  // private fields
-}
+type Query
 pub fn Query::add(Self, String, String) -> Unit
 pub fn Query::decode(BytesView, limits? : Limits) -> Self raise Refused
 pub fn Query::encode(Self) -> String

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonurl/template"
 
 import {
@@ -22,9 +22,7 @@ pub fn Refused::to_repr(Self) -> @debug.Repr
 
 // Types and methods
 #derive(Eq, @debug.Debug)
-pub struct Template {
-  // private fields
-}
+type Template
 pub fn Template::capture(Self, StringView) -> Array[(String, String)]?
 pub fn Template::decode(StringView) -> Self raise Refused
 pub fn Template::encode(Self) -> String

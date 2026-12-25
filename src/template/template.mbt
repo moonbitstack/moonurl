@@ -104,8 +104,8 @@ priv enum Part {
 ///|
 /// A template (RFC 6570 §2), kept as the pieces it was read into.
 #derive(Eq, Debug)
-pub struct Template {
-  priv parts : Array[Part]
+struct Template {
+  parts : Array[Part]
 }
 
 ///|

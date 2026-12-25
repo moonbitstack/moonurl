@@ -1,6 +1,6 @@
 name = "moonbitstack/moonurl"
 
-version = "0.4.0"
+version = "0.4.1"
 
 readme = "README.md"
 
@@ -31,10 +31,10 @@ keywords = [
 description = "URLs for MoonBit: WHATWG and RFC 3986 parsing, IDNA, URI templates, percent coding."
 
 import {
-  "moonbitstack/moonmime@0.3.4",
-  "moonbitstack/moonbase@0.6.0",
-  "moonbitstack/moonip@0.2.3",
-  "moonbitstack/moonucd@0.2.2",
+  "moonbitstack/moonmime@0.4.1",
+  "moonbitstack/moonbase@0.7.0",
+  "moonbitstack/moonip@0.3.0",
+  "moonbitstack/moonucd@0.3.0",
 }
 
 source = "src"
