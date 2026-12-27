@@ -1,0 +1,40 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonurl/psl"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn is_public_suffix(StringView, include_private? : Bool) -> Bool
+
+pub fn public_suffix(StringView, include_private? : Bool) -> String?
+
+pub fn registrable_domain(StringView, include_private? : Bool) -> String?
+
+// Errors
+
+// Types and methods
+type Psl
+pub fn Psl::is_public_suffix(Self, StringView, include_private? : Bool) -> Bool
+pub fn Psl::new() -> Self
+pub fn Psl::public_suffix(Self, StringView, include_private? : Bool) -> String?
+pub fn Psl::registrable_domain(Self, StringView, include_private? : Bool) -> String?
+pub fn[T : SuffixRuleSource] Psl::with_rules(Self, T) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Section {
+  Icann
+  Private
+}
+pub fn Section::equal(Self, Self) -> Bool
+pub fn Section::not_equal(Self, Self) -> Bool
+pub fn Section::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits
+pub(open) trait SuffixRuleSource {
+  fn rules(Self) -> Array[(String, Section)]
+}
+pub impl SuffixRuleSource for Array[String]

@@ -18,6 +18,9 @@
 // is a word in any script rather than a run of letters.
 import {
   "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
   "moonbitstack/moonip",
+  "moonbitstack/moonknob",
   "moonbitstack/moonurl/idna",
+  "moonbitstack/moonurl/psl",
 }

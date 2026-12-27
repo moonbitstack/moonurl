@@ -1,0 +1,8 @@
+// WHATWG URLPattern linear-time compiler and matcher.
+import {
+  "moonbitstack/moonurl",
+}
+
+import {
+  "moonbitstack/moonurl/pattern",
+} for "test"

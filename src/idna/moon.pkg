@@ -5,6 +5,7 @@
 // label under an `xn--` prefix. One label at a time, no dots — the caller
 // splits the name.
 import {
+  "moonbitstack/moonknob",
   "moonbitstack/moonucd",
   "moonbitstack/moonucd/normalize",
 }

@@ -1,3 +1,7 @@
 predicate valid_port_num(port : Int) {
   port >= 0 && port <= 65535
 }
+
+predicate valid_bias(bias : Int) {
+  bias >= 0 && bias <= 72
+}

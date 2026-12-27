@@ -3,12 +3,21 @@ package "moonbitstack/moonurl"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moonknob",
 }
 
 // Values
+pub let canon_policy : CanonPolicy
+
+#callsite(autofill(loc))
+pub fn decode_with_warnings(StringView, syntax? : Syntax, base? : Url, loc~ : SourceLoc) -> (Url, Array[String]) raise Refused
+
 pub fn domain(StringView, strict? : Bool) -> String raise Refused
 
 pub fn escape(BytesView, kind? : Kind, spare? : StringView) -> String
+
+pub fn escape_into(&Logger, BytesView, kind? : Kind, spare? : StringView) -> Unit
 
 pub fn escape_text(StringView, kind? : Kind, spare? : StringView) -> String
 
@@ -24,11 +33,25 @@ pub fn remove_dots(String) -> String
 
 pub let rfc3986 : Syntax
 
+pub fn same_origin(Url, Url) -> Bool
+
+pub fn same_site(Url, Url, include_private? : Bool) -> Bool
+
 pub fn unescape(BytesView) -> Bytes
 
 pub fn unescape_text(StringView) -> String
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Exceeded {
+  Pairs(limit~ : Int32)
+  Pair(limit~ : Int32, got~ : Int32)
+}
+pub fn Exceeded::equal(Self, Self) -> Bool
+pub fn Exceeded::not_equal(Self, Self) -> Bool
+pub fn Exceeded::to_repr(Self) -> @debug.Repr
+pub impl Show for Exceeded
+
 #derive(Eq, @debug.Debug)
 pub(all) suberror Refused {
   Port(at~ : Int32)
@@ -36,14 +59,63 @@ pub(all) suberror Refused {
   Name(at~ : Int32)
   Address(at~ : Int32)
   Scheme(at~ : Int32)
-  Pairs(limit~ : Int32)
-  Pair(limit~ : Int32, got~ : Int32)
+  FilePath(at~ : Int32)
 }
 pub fn Refused::equal(Self, Self) -> Bool
 pub fn Refused::not_equal(Self, Self) -> Bool
 pub fn Refused::to_repr(Self) -> @debug.Repr
+pub impl Show for Refused
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CanonPolicy {
+  drop_default_port : Bool
+  lowercase_authority : Bool
+  collapse_slashes : Bool
+  sort_query : Bool
+  drop_fragment : Bool
+  strip_prefixes : Array[String]
+  strip_params : Array[String]
+}
+pub fn CanonPolicy::equal(Self, Self) -> Bool
+pub fn CanonPolicy::merge(Self, Self, wins? : @moonknob.Wins) -> Self
+pub fn CanonPolicy::new(drop_default_port? : Bool, lowercase_authority? : Bool, collapse_slashes? : Bool, sort_query? : Bool, drop_fragment? : Bool, strip_prefixes? : Array[String], strip_params? : Array[String]) -> Self
+pub fn CanonPolicy::not_equal(Self, Self) -> Bool
+pub fn CanonPolicy::to_repr(Self) -> @debug.Repr
+pub impl @moonknob.Mergeable for CanonPolicy
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FilePlatform {
+  Posix
+  Windows
+}
+pub fn FilePlatform::equal(Self, Self) -> Bool
+pub fn FilePlatform::not_equal(Self, Self) -> Bool
+pub fn FilePlatform::to_repr(Self) -> @debug.Repr
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) struct Iri {
+  scheme : String?
+  userinfo : String?
+  host : String?
+  port : Int32?
+  path : String
+  query : String?
+  fragment : String?
+}
+pub fn Iri::compare(Self, Self) -> Int32
+pub fn Iri::encode(Self) -> String
+pub fn Iri::equal(Self, Self) -> Bool
+pub fn Iri::hash_combine(Self, Hasher) -> Unit
+pub fn Iri::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn Iri::parse(StringView, loc~ : SourceLoc) -> Self raise Refused
+pub fn Iri::to_repr(Self) -> @debug.Repr
+pub fn Iri::to_url(Self) -> Url raise Refused
+pub impl Show for Iri
+pub impl @json.FromJson for Iri
+pub impl @json.ToJson for Iri
+
 #derive(Eq, @debug.Debug)
 pub(all) enum Kind {
   Bare
@@ -65,19 +137,26 @@ pub(all) struct Limits {
   size : Int32
 }
 pub fn Limits::equal(Self, Self) -> Bool
+pub fn Limits::merge(Self, Self, wins? : @moonknob.Wins) -> Self
 pub fn Limits::new(pairs? : Int32, size? : Int32) -> Self
 pub fn Limits::not_equal(Self, Self) -> Bool
 pub fn Limits::to_repr(Self) -> @debug.Repr
+pub impl @moonknob.Mergeable for Limits
 
 #derive(Eq, @debug.Debug)
 type Query
 pub fn Query::add(Self, String, String) -> Unit
-pub fn Query::decode(BytesView, limits? : Limits) -> Self raise Refused
+#alias("_[_]")
+pub fn Query::at(Self, StringView) -> String
+pub fn Query::decode(BytesView, limits? : Limits) -> Self raise Exceeded
 pub fn Query::encode(Self) -> String
 pub fn Query::entries(Self) -> Array[(String, String)]
 pub fn Query::equal(Self, Self) -> Bool
 pub fn Query::get(Self, StringView) -> String?
 pub fn Query::has(Self, StringView) -> Bool
+pub fn Query::is_empty(Self) -> Bool
+pub fn Query::iter2(Self) -> Iter2[String, String]
+pub fn Query::length(Self) -> Int32
 pub fn Query::new(pairs? : Array[(String, String)]) -> Self
 pub fn Query::not_equal(Self, Self) -> Bool
 pub fn Query::remove(Self, StringView) -> Unit
@@ -95,7 +174,7 @@ pub fn Syntax::equal(Self, Self) -> Bool
 pub fn Syntax::not_equal(Self, Self) -> Bool
 pub fn Syntax::to_repr(Self) -> @debug.Repr
 
-#derive(Eq, @debug.Debug)
+#derive(Compare, Eq, Hash, @debug.Debug)
 pub(all) struct Url {
   scheme : String?
   userinfo : String?
@@ -106,15 +185,21 @@ pub(all) struct Url {
   fragment : String?
 }
 pub fn Url::authority(Self) -> String?
-pub fn Url::decode(StringView, syntax? : Syntax, base? : Self) -> Self raise Refused
+pub fn Url::canonicalize(Self, policy? : CanonPolicy) -> Self
+pub fn Url::compare(Self, Self) -> Int32
+#callsite(autofill(loc))
+pub fn Url::decode(StringView, syntax? : Syntax, base? : Self, loc~ : SourceLoc) -> Self raise Refused
 pub fn Url::encode(Self) -> String
 pub fn Url::equal(Self, Self) -> Bool
+pub fn Url::from_file_path(StringView, platform~ : FilePlatform) -> Self raise Refused
+pub fn Url::hash_combine(Self, Hasher) -> Unit
 pub fn Url::is_absolute(Self) -> Bool
 pub fn Url::new(scheme? : String, userinfo? : String, host? : String, port? : Int32, path? : String, query? : String, fragment? : String) -> Self
 pub fn Url::normalize(Self) -> Self
 pub fn Url::not_equal(Self, Self) -> Bool
 pub fn Url::origin(Self) -> String
-pub fn Url::params(Self) -> Query raise Refused
+pub fn Url::output(Self, &Logger) -> Unit
+pub fn Url::params(Self) -> Query raise Exceeded
 pub fn Url::resolve(Self, Self) -> Self
 pub fn Url::set_fragment(Self, StringView) -> Self
 pub fn Url::set_host(Self, StringView) -> Self
@@ -125,7 +210,13 @@ pub fn Url::set_port(Self, StringView) -> Self
 pub fn Url::set_query(Self, StringView) -> Self
 pub fn Url::set_scheme(Self, StringView) -> Self
 pub fn Url::set_username(Self, StringView) -> Self
+pub fn Url::to_file_path(Self, platform~ : FilePlatform) -> String raise Refused
+pub fn Url::to_iri(Self) -> Iri
 pub fn Url::to_repr(Self) -> @debug.Repr
+pub fn Url::to_string(Self) -> String
+pub impl Show for Url
+pub impl @json.FromJson for Url
+pub impl @json.ToJson for Url
 
 // Type aliases
 

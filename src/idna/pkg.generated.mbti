@@ -3,6 +3,7 @@ package "moonbitstack/moonurl/idna"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
 }
 
 // Values
@@ -57,8 +58,10 @@ pub(all) struct Options {
   ignore_invalid_punycode : Bool
 }
 pub fn Options::equal(Self, Self) -> Bool
+pub fn Options::merge(Self, Self, wins? : @moonknob.Wins) -> Self
 pub fn Options::not_equal(Self, Self) -> Bool
 pub fn Options::to_repr(Self) -> @debug.Repr
+pub impl @moonknob.Mergeable for Options
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Outcome {

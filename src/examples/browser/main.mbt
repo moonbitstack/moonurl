@@ -149,7 +149,6 @@ fn url_fault(e : @moonurl.Refused) -> String {
     Name(at~) => "the host name at \{at} is not valid"
     Address(at~) => "the IP address at \{at} is malformed"
     Scheme(at~) => "the scheme at \{at} is malformed"
-    Pairs(limit~) => "more than \{limit} query pairs"
-    Pair(limit~, got~) => "a query pair of \{got} octets, over \{limit}"
+    FilePath(at~) => "the file path at \{at} is malformed"
   }
 }

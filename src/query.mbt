@@ -34,6 +34,46 @@ pub extend Limits with Eq::{equal, not_equal}
 pub extend Limits with Debug::{to_repr}
 
 ///|
+/// Three-layer merge (`Preset < Config < Flat`) via `@moonknob.Merge`.
+pub impl @moonknob.Mergeable for Limits with fn merge_into(
+  base,
+  extra,
+  m,
+  prefix,
+) {
+  {
+    pairs: m.pick(
+      @moonknob.Merge::scoped_name(prefix, "pairs"),
+      base.pairs,
+      if extra.pairs == limits.pairs {
+        None
+      } else {
+        Some(extra.pairs)
+      },
+    ),
+    size: m.pick(
+      @moonknob.Merge::scoped_name(prefix, "size"),
+      base.size,
+      if extra.size == limits.size {
+        None
+      } else {
+        Some(extra.size)
+      },
+    ),
+  }
+}
+
+///|
+/// Combine two `Limits` values using `@moonknob.Merge`.
+pub fn Limits::merge(
+  self : Limits,
+  extra : Limits,
+  wins~ : @moonknob.Wins = Extra,
+) -> Limits {
+  @moonknob.Merge::new(wins).combine(self, extra)
+}
+
+///|
 /// A thousand pairs of up to 1 MiB each: Starlette's `max_fields` and
 /// `max_part_size`, and the `parameterLimit` of Node's `qs`.
 pub let limits : Limits = { pairs: 1000, size: 1 << 20, }
@@ -72,7 +112,7 @@ pub fn Query::new(pairs? : Array[(String, String)]) -> Query {
 pub fn Query::decode(
   raw : BytesView,
   limits~ : Limits = limits,
-) -> Query raise Refused {
+) -> Query raise Exceeded {
   let pairs = []
   let n = raw.length()
   let mut start = 0
@@ -222,6 +262,42 @@ fn units_order(a : StringView, b : StringView) -> Int32 {
 /// Every pair, in order.
 pub fn Query::entries(self : Query) -> Array[(String, String)] {
   self.pairs.copy()
+}
+
+///|
+/// Index lookup returning the first value under `name` (or `""` if absent).
+#alias("_[_]")
+pub fn Query::at(self : Query, name : StringView) -> String {
+  self.get(name).unwrap_or("")
+}
+
+///|
+/// Number of name–value pairs in this query.
+pub fn Query::length(self : Query) -> Int32 {
+  self.pairs.length()
+}
+
+///|
+/// Whether this query holds no pairs.
+pub fn Query::is_empty(self : Query) -> Bool {
+  self.pairs.is_empty()
+}
+
+///|
+/// Iterate over `(name, value)` pairs in order.
+pub fn Query::iter2(self : Query) -> Iter2[String, String] {
+  let mut i = 0
+  Iter2(
+    Iter(fn() {
+      if i < self.pairs.length() {
+        let (k, v) = self.pairs[i]
+        i += 1
+        Some((k, v))
+      } else {
+        None
+      }
+    }),
+  )
 }
 
 ///|

@@ -1,0 +1,59 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonurl/pattern"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonurl",
+}
+
+// Values
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror PatternError {
+  InvalidSyntax(at~ : Int32, reason~ : String)
+  InvalidBase(reason~ : String)
+}
+pub fn PatternError::equal(Self, Self) -> Bool
+pub fn PatternError::not_equal(Self, Self) -> Bool
+pub fn PatternError::to_repr(Self) -> @debug.Repr
+pub impl Show for PatternError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct ComponentResult {
+  input : String
+  groups : Map[String, String]
+}
+#alias("_[_]")
+pub fn ComponentResult::at(Self, String) -> String
+pub fn ComponentResult::equal(Self, Self) -> Bool
+pub fn ComponentResult::not_equal(Self, Self) -> Bool
+pub fn ComponentResult::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct PatternResult {
+  protocol : ComponentResult
+  username : ComponentResult
+  password : ComponentResult
+  hostname : ComponentResult
+  port : ComponentResult
+  pathname : ComponentResult
+  search : ComponentResult
+  hash : ComponentResult
+}
+pub fn PatternResult::equal(Self, Self) -> Bool
+pub fn PatternResult::not_equal(Self, Self) -> Bool
+pub fn PatternResult::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+type UrlPattern
+pub fn UrlPattern::exec(Self, StringView, base_url? : StringView) -> PatternResult?
+pub fn UrlPattern::exec_url(Self, @moonurl.Url) -> PatternResult?
+pub fn UrlPattern::new(protocol? : StringView, username? : StringView, password? : StringView, hostname? : StringView, port? : StringView, pathname? : StringView, search? : StringView, hash? : StringView) -> Self raise PatternError
+pub fn UrlPattern::parse(StringView, base_url? : StringView) -> Self raise PatternError
+pub fn UrlPattern::test_(Self, StringView, base_url? : StringView) -> Bool
+
+// Type aliases
+
+// Traits

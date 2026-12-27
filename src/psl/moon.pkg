@@ -1,0 +1,6 @@
+// Mozilla Public Suffix List (PSL) domain boundary engine.
+// Supports ICANN and Private sections, wildcard (`*.`) and exception (`!`)
+// rules, and custom rule叠加 via `SuffixRuleSource`.
+import {
+  "moonbitstack/moonurl/psl",
+} for "test"

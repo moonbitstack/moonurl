@@ -5,7 +5,7 @@
 // serialiser cases its `url/urlsearchparams-stringifier.any.js`, in their order.
 
 ///|
-fn decoded(raw : String) -> Array[(String, String)] raise @moonurl.Refused {
+fn decoded(raw : String) -> Array[(String, String)] raise @moonurl.Exceeded {
   @moonurl.Query::decode(@utf8.encode(raw)[:]).entries()
 }
 
@@ -83,7 +83,7 @@ test "the serialiser cases of web-platform-tests" {
 }
 
 ///|
-fn round(raw : String) -> String raise @moonurl.Refused {
+fn round(raw : String) -> String raise @moonurl.Exceeded {
   @moonurl.Query::decode(@utf8.encode(raw)[:]).encode()
 }
 

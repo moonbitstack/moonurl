@@ -4,6 +4,14 @@ package "moonbitstack/moonurl/laws"
 // Values
 pub fn clamp_port_num(Int32) -> Int32
 
+pub fn clamp_punycode_bias(Int32) -> Int32
+
+pub fn consume_pair_budget(Int32) -> Int32
+
+pub fn percent_max_len(Int32) -> Int32
+
+pub fn pop_dot_depth(Int32) -> Int32
+
 pub fn remaining_path_len(Int32, Int32) -> Int32
 
 pub fn valid_label_len(Int32) -> Bool
